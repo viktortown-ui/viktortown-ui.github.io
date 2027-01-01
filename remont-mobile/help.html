@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Справка — Ремонт-калькулятор</title>
+
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__title">
+      <div class="brand">Справка</div>
+      <div class="sub">как считать “норму расхода”</div>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" onclick="goBack()">Назад</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <div class="card">
+      <div class="card__title">Что такое “Норма расхода на одну базу”</div>
+      <div class="hint" style="font-size:14px;line-height:1.6">
+        Это сколько материала нужно <b>на 1 единицу базы</b>, которую ты выбрал.
+        <br><br>
+        Формула одна:
+        <br><b>Количество материала = База × Норма</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">Какие бывают базы</div>
+      <div class="list">
+        <div class="list__row"><span><b>Стены (м²)</b></span><span>площадь стен</span></div>
+        <div class="list__row"><span><b>Пол (м²)</b></span><span>площадь пола</span></div>
+        <div class="list__row"><span><b>Периметр (м)</b></span><span>длина по кругу</span></div>
+        <div class="list__row"><span><b>Вручную</b></span><span>ты сам задаёшь “базу”</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">Примеры</div>
+      <div class="hint" style="font-size:14px;line-height:1.65">
+        <b>Краска стен</b><br>
+        База: Стены (м²), Норма: 0.15 кг/м² (за 1 слой)<br>
+        Стены 50 м² → 50 × 0.15 = <b>7.5 кг</b>
+        <br><br>
+
+        <b>Плитка на пол</b><br>
+        База: Пол (м²), Норма: 1.07 м²/м² (подрезка/брак)<br>
+        Пол 20 м² → 20 × 1.07 = <b>21.4 м² плитки</b>
+        <br><br>
+
+        <b>Плинтус</b><br>
+        База: Периметр (м), Норма: 1.05 м/м<br>
+        Периметр 18 м → 18 × 1.05 = <b>18.9 м</b>
+        <br><br>
+
+        <b>Саморезы (самый простой вариант)</b><br>
+        База: Вручную, “вручную” = 200, Норма = 1, Ед. = шт<br>
+        → <b>200 шт</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">Важно про “мешки 10/20 кг”</div>
+      <div class="hint" style="font-size:14px;line-height:1.65">
+        Если единица = <b>мешок 20 кг</b>, то “Норма” вводится в <b>кг на 1 базу</b>.
+        Калькулятор сам переведёт в мешки и округлит вверх.
+        <br><br>
+        Пример: Плиточный клей<br>
+        База: Пол (м²), Норма: 3.5 кг/м²<br>
+        Пол 20 м² → 70 кг → <b>4 мешка по 20 кг</b>.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">Шпаргалка норм (типовые, проверяй упаковку)</div>
+      <div class="hint" style="font-size:14px;line-height:1.75">
+        Это ориентиры, не “истина”. Производители разные.
+        <br><br>
+        <b>Стены (м²)</b><br>
+        • Грунтовка: <b>0.10–0.20</b> кг/м²<br>
+        • Краска: <b>0.12–0.18</b> кг/м² (за 1 слой)<br>
+        • Шпаклёвка финиш: <b>0.8–1.5</b> кг/м²<br>
+        • Штукатурка: <b>8–10</b> кг/м² на 10 мм (толстый слой)<br>
+        <br>
+        <b>Пол (м²)</b><br>
+        • Наливной пол: <b>1.5–1.8</b> кг/м² на 1 мм<br>
+        • Плиточный клей: <b>3–5</b> кг/м²<br>
+        • Затирка: <b>0.2–0.6</b> кг/м²<br>
+        • Ламинат/плитка/обои (запас): <b>1.05–1.10</b><br>
+        <br>
+        <b>Периметр (м)</b><br>
+        • Плинтус/профиль: <b>1.05</b> м/м
+      </div>
+    </div>
+
+    <div class="hint">
+      Хочешь точнее — просто смотри упаковку: там почти всегда написано “расход на м²” или “на мм слоя”.
+    </div>
+  </main>
+
+  <script>
+    // В WebView/новой вкладке история может быть пустой → тогда уводим на главную.
+    function goBack(){
+      try {
+        if (history.length > 1) history.back();
+        else location.href = 'index.html';
+      } catch (e) {
+        location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>

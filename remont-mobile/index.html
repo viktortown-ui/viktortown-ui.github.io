@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Ремонт-калькулятор (моб.)</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar__title">
+      <div class="brand">Ремонт-калькулятор</div>
+      <div class="sub">офлайн • локально • по комнатам</div>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" id="btnHelp">Справка</button>
+      <button class="btn btn--ghost" id="btnExport">Экспорт</button>
+      <button class="btn btn--ghost" id="btnImport">Импорт</button>
+      <button class="btn btn--danger" id="btnReset">Сброс</button>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+    <!-- STEP 1: ROOMS -->
+    <section class="step step--active" id="stepRooms" data-step="rooms">
+      <div class="card">
+        <div class="card__title">Проект</div>
+        <div class="grid">
+          <label class="field">
+            <div class="field__label">Название</div>
+            <input class="input" id="projectName" placeholder="Например: Квартира на Ленина" />
+          </label>
+
+          <label class="field">
+            <div class="field__label">Высота потолка (м)</div>
+            <input class="input" id="defaultHeight" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+
+          <label class="field">
+            <div class="field__label">Запас материалов (%)</div>
+            <input class="input" id="reservePct" type="number" inputmode="decimal" step="1" min="0" />
+          </label>
+
+          <label class="field">
+            <div class="field__label">Непредвиденные (%)</div>
+            <input class="input" id="unexpectedPct" type="number" inputmode="decimal" step="1" min="0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="h2">Комнаты</div>
+        <button class="btn btn--primary" id="btnAddRoom">+ Комната</button>
+      </div>
+
+      <div class="rooms" id="roomsList"></div>
+
+      <div class="hint">
+        Совет по телефону: комнаты лучше добавлять “как есть”, а позиции потом подтягивать шаблоном и править под себя.
+      </div>
+    </section>
+
+    <!-- STEP 2: WORKS -->
+    <section class="step" id="stepWorks" data-step="works">
+      <div class="row">
+        <div class="h2">Работы и материалы</div>
+      </div>
+
+      <div class="roomTabs" id="roomTabs"></div>
+
+      <div class="card" id="roomGeoCard"></div>
+
+      <div class="row row--tight">
+        <button class="btn btn--secondary" id="btnApplyTemplate">Заполнить по шаблону</button>
+        <button class="btn btn--primary" id="btnAddItem">+ Позиция</button>
+      </div>
+
+      <div class="accordions" id="categories"></div>
+    </section>
+
+    <!-- STEP 3: SUMMARY -->
+    <section class="step" id="stepSummary" data-step="summary">
+      <div class="row">
+        <div class="h2">Итог</div>
+        <div class="row row--tight">
+          <button class="btn btn--secondary" id="btnPrint">Отчёт / печать</button>
+          <button class="btn btn--secondary" id="btnCSV">Экспорт CSV</button>
+        </div>
+      </div>
+
+      <div class="summary" id="summaryTop"></div>
+      <div class="card">
+        <div class="card__title">По комнатам</div>
+        <div class="list" id="summaryRooms"></div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">По категориям</div>
+        <div class="list" id="summaryCats"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- bottom nav -->
+  <nav class="bottomNav">
+    <button class="navBtn navBtn--active" data-go="rooms">Комнаты</button>
+    <button class="navBtn" data-go="works">Позиции</button>
+    <button class="navBtn" data-go="summary">Итог</button>
+  </nav>
+
+  <!-- MODAL: room -->
+  <div class="modal" id="modalRoom" aria-hidden="true">
+    <div class="modal__sheet">
+      <div class="modal__head">
+        <div class="modal__title" id="roomModalTitle">Комната</div>
+        <button class="btn btn--ghost" data-close="modalRoom">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <input type="hidden" id="roomId" />
+
+        <label class="field">
+          <div class="field__label">Название</div>
+          <input class="input" id="roomName" placeholder="Например: Кухня" />
+        </label>
+
+        <label class="field">
+          <div class="field__label">Тип</div>
+          <select class="input" id="roomType"></select>
+        </label>
+
+        <div class="grid grid--3">
+          <label class="field">
+            <div class="field__label">Длина (м)</div>
+            <input class="input" id="roomL" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+          <label class="field">
+            <div class="field__label">Ширина (м)</div>
+            <input class="input" id="roomW" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+          <label class="field">
+            <div class="field__label">Высота (м)</div>
+            <input class="input" id="roomH" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+        </div>
+
+        <div class="row">
+          <button class="btn btn--primary" id="btnSaveRoom">Сохранить</button>
+          <button class="btn btn--danger" id="btnDeleteRoom">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: item -->
+  <div class="modal" id="modalItem" aria-hidden="true">
+    <div class="modal__sheet">
+      <div class="modal__head">
+        <div class="modal__title" id="itemModalTitle">Позиция</div>
+        <button class="btn btn--ghost" data-close="modalItem">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <input type="hidden" id="itemId" />
+
+        <label class="field">
+          <div class="field__label">Название</div>
+          <input class="input" id="itemName" placeholder="Например: Шпаклёвка" />
+        </label>
+
+        <label class="field">
+          <div class="field__label">Категория</div>
+          <select class="input" id="itemCat"></select>
+        </label>
+
+        <div class="grid grid--2">
+          <label class="field">
+            <div class="field__label">База расчёта</div>
+            <select class="input" id="itemBase">
+              <option value="walls">Стены (м²)</option>
+              <option value="floor">Пол (м²)</option>
+              <option value="perimeter">Периметр (м)</option>
+              <option value="manual">Вручную</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <div class="field__label">Единица материала</div>
+            <select class="input" id="itemUnit">
+              <option value="m2">м²</option>
+              <option value="m">м</option>
+              <option value="pcs">шт</option>
+              <option value="kg">кг</option>
+              <option value="bag10">мешок 10 кг</option>
+              <option value="bag20">мешок 20 кг</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid--2">
+          <label class="field">
+            <div class="field__label">Норма расхода (на 1 базу)</div>
+            <input class="input" id="itemCons" type="number" inputmode="decimal" step="0.001" min="0" />
+          </label>
+
+          <label class="field">
+            <div class="field__label">Цена материала (за ед.)</div>
+            <input class="input" id="itemPrice" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+        </div>
+
+        <div class="grid grid--2">
+          <label class="field">
+            <div class="field__label">Цена мастера (за базу)</div>
+            <input class="input" id="itemRate" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+
+          <label class="field" id="itemManualWrap">
+            <div class="field__label">Вручную (кол-во базы)</div>
+            <input class="input" id="itemManual" type="number" inputmode="decimal" step="0.01" min="0" />
+          </label>
+        </div>
+
+        <label class="field field--row">
+          <input type="checkbox" id="itemSelf" />
+          <div class="field__label">Делаю сам (работа = 0)</div>
+        </label>
+
+        <label class="field">
+          <div class="field__label">Примечание</div>
+          <input class="input" id="itemNote" placeholder="Например: слой 2 мм / бренд" />
+        </label>
+
+        <div class="row">
+          <button class="btn btn--primary" id="btnSaveItem">Сохранить</button>
+          <button class="btn btn--danger" id="btnDeleteItem">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: import/export -->
+  <div class="modal" id="modalTransfer" aria-hidden="true">
+    <div class="modal__sheet">
+      <div class="modal__head">
+        <div class="modal__title">Перенос проекта</div>
+        <button class="btn btn--ghost" data-close="modalTransfer">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="hint">Экспорт — скачает JSON. Импорт — выбери JSON-файл проекта.</div>
+        <input class="input" id="importFile" type="file" accept="application/json" />
+        <div class="row">
+          <button class="btn btn--secondary" id="btnDoExport">Скачать JSON</button>
+          <button class="btn btn--primary" id="btnDoImport">Импортировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: output (report/csv/json) -->
+  <div class="modal" id="modalOutput" aria-hidden="true">
+    <div class="modal__sheet">
+      <div class="modal__head">
+        <div class="modal__title" id="outputTitle">Экспорт</div>
+        <button class="btn btn--ghost" data-close="modalOutput">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="hint" id="outputHint">Если в телефоне скачивание не открывается — просто нажми «Копировать».</div>
+        <textarea class="input" id="outputText" rows="10"
+          style="min-height:220px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono','Courier New', monospace; font-size:12px;"></textarea>
+
+        <div class="row row--tight">
+          <button class="btn btn--secondary" id="btnOutputCopy">Копировать</button>
+          <button class="btn btn--secondary" id="btnOutputShare">Поделиться</button>
+          <button class="btn btn--primary" id="btnOutputDownload">Скачать файл</button>
+        </div>
+
+        <div class="row row--tight" id="outputExtraRow" style="display:none">
+          <button class="btn btn--secondary" id="btnOutputPrint">Печать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <script>
+    // SW только когда сайт открыт по http/https (GitHub Pages / локальный сервер / WebView)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

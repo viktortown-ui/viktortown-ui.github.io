@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор бизнеса - сколько нужно продавать</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Калькулятор Предпринимателя</h1>
+            <p class="subtitle">Сколько нужно продавать, чтобы не быть в минусе и зарабатывать</p>
+
+            <div class="topbar">
+                <div class="topbar-left">
+                    <span class="topbar-label">Профиль:</span>
+                    <select id="preset" class="topbar-select">
+                        <option value="custom">Свои цифры</option>
+                        <option value="marketplace">Маркетплейсы</option>
+                        <option value="services">Услуги</option>
+                    </select>
+                    <button id="apply_preset" class="btn">Применить</button>
+                    <span class="topbar-note">Пресет подставит типовые значения — потом подгони под себя.</span>
+                </div>
+                <div class="topbar-right">
+                    <button id="btn_export" class="btn-secondary">Экспорт</button>
+                    <button id="btn_import" class="btn-secondary">Импорт</button>
+                    <button id="btn_share" class="btn-secondary">Поделиться</button>
+                    <button id="btn_print" class="btn-secondary">Печать</button>
+                    <input type="file" id="import_file" accept="application/json" style="display:none" />
+                </div>
+            </div>
+
+        </header>
+
+        <nav class="tabs">
+            <a class="tab-button" href="../index.html">🏠 На старт</a>
+            <button class="tab-button active" data-tab="step1">Шаг 1: Одна продажа</button>
+            <button class="tab-button" data-tab="step2">Шаг 2: Обязательные расходы</button>
+            <button class="tab-button" data-tab="step3">Шаг 3: Цели</button>
+            <a class="tab-button" href="sources.html">📌 Где брать цифры</a>
+            <button class="tab-button" data-tab="treemap">🧩 Где течёт</button>
+            <button class="tab-button" data-tab="charts">📊 Графики</button>
+        </nav>
+
+        <!-- ШАГ 1: ОДНА ПРОДАЖА -->
+        <div id="step1" class="tab-content active">
+            <h2>Шаг 1: Сколько остаётся с одной продажи</h2>
+            <p class="hint">Быстрый старт: заполни <b>Цену</b>, <b>Себестоимость</b>, <b>Комиссии</b>. Если доставку оплачивает клиент отдельно — включи галочку. Остальное можно оставить нулями и уточнить позже.</p>
+            <div class="form-grid">
+                <div class="form-group price-slider-group">
+                    <label for="price">Цена товара/услуги (без доставки), ₽ <span class="tooltip" data-tooltip="Цена, которую клиент платит за товар/услугу. Если доставку клиент оплачивает отдельно — включи галочку ниже, тогда доставка не влияет на прибыль и не учитывается в налоге.">?</span></label>
+                    <input type="number" id="price" min="0" step="0.01" placeholder="1000">
+                    <div class="slider-container">
+                        <input type="range" id="price_slider" min="0" max="200000" step="100" value="1000">
+                        <div class="slider-labels">
+                            <span>0</span>
+                            <span>200 000+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="unit_cost">Сколько стоит товар/услуга (₽) <span class="tooltip" data-tooltip="Себестоимость 1 продажи: закуп/материалы/производство. Для услуг часто = 0 или только расходники.">?</span></label>
+                    <input type="number" id="unit_cost" min="0" step="0.01" placeholder="400">
+                </div>
+
+                <div class="form-group">
+                    <label for="commissions_type">Комиссии с продажи <span class="tooltip" data-tooltip="Комиссия площадки/эквайринг. Для маркетплейса — комиссия МП. Для сайта — комиссия банка/агрегатора.">?</span></label>
+                    <select id="commissions_type">
+                        <option value="fixed">Фиксированная сумма (₽)</option>
+                        <option value="percent">Процент от продажи (%)</option>
+                    </select>
+                    <input type="number" id="commissions" min="0" step="0.01" placeholder="50 или 3">
+                </div>
+
+                <div class="form-group">
+                    <label for="shipping">Доставка/логистика на 1 продажу (₽) <span class="tooltip" data-tooltip="Твоя средняя доставка на 1 заказ. Если доставку оплачивает клиент отдельно — включи галочку ниже.">?</span></label>
+                    <input type="number" id="shipping" min="0" step="0.01" placeholder="150">
+                
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="shipping_transit">
+                        Доставку оплачивает клиент отдельно (не считаем как расход и не включаем в налог)
+                    </label>
+</div>
+
+                <div class="form-group">
+                    <label for="packing">Упаковка/расходники на 1 продажу (₽) <span class="tooltip" data-tooltip="Коробка, плёнка, скотч, наклейки, вкладыши — одноразовое на 1 заказ.">?</span></label>
+                    <input type="number" id="packing" min="0" step="0.01" placeholder="50">
+                </div>
+
+                <div class="form-group">
+                    <label for="ad_per_sale">Реклама на 1 продажу (CAC, ₽) <span class="tooltip" data-tooltip="Сколько стоит привлечь 1 заказ: реклама, блогеры, трафик. Если не знаешь — поставь 0 или среднее за месяц / число продаж.">?</span></label>
+                    <input type="number" id="ad_per_sale" min="0" step="0.01" placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="loss_pct">Потери (возвраты/брак/скидки) (%) <span class="tooltip" data-tooltip="Средние потери: возвраты/брак/недостачи. Это % от цены. Если не знаешь — начни с 5% и уточни по отчётам.">?</span></label>
+                    <input type="number" id="loss_pct" min="0" max="100" step="0.1" placeholder="5">
+                </div>
+            </div>
+
+            <div class="marketplace-pro">
+                <h3>🏪 Маркетплейсы (доп. поля)</h3>
+                <p class="hint">Заполняй только если продаёшь через маркетплейсы (WB/Ozon и т.п.). Если не продаёшь — оставь нули.</p>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="mp_fulfillment">Фулфилмент / сборка заказа (₽/продажу) <span class="tooltip" data-tooltip="Сборка, упаковка на складе МП, обработка заказа. Обычно берётся из тарифов маркетплейса или отчётов.">?</span></label>
+                        <input type="number" id="mp_fulfillment" min="0" step="0.01" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mp_storage">Хранение / услуги площадки (₽/продажу) <span class="tooltip" data-tooltip="Платные услуги МП: хранение, обработка, возвраты и т.п. Возьми среднее из отчёта за месяц и раздели на число продаж.">?</span></label>
+                        <input type="number" id="mp_storage" min="0" step="0.01" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mp_lastmile">Последняя миля / доставка МП (₽/продажу) <span class="tooltip" data-tooltip="Доставка маркетплейса до клиента (last mile). Обычно видна в отчётах или тарифах.">?</span></label>
+                        <input type="number" id="mp_lastmile" min="0" step="0.01" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mp_discount_pct">Скидки/акции (потеря выручки) (%) <span class="tooltip" data-tooltip="Если цена в карточке 1000, но из-за скидок реально получаешь 900 — это 10%. Можно поставить среднее по месяцу.">?</span></label>
+                        <input type="number" id="mp_discount_pct" min="0" max="100" step="0.1" placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tax-block">
+                <h3>🧾 Налоги</h3>
+                <p class="hint">Отметь, какие налоги ты платишь</p>
+                
+                <div class="tax-grid">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="tax_rev_enable">
+                            Налог "с денег от клиентов" (% от продаж)
+                            <span class="tooltip" data-tooltip="Налог с оборота (пример: УСН 'Доходы' 6%). Считаем % от цены, которую платит клиент за товар/услугу. Если доставку клиент оплачивает отдельно — её сюда не включай. НДС здесь не моделируем (это отдельный режим расчёта).">?</span>
+                        </label>
+                        <input type="number" id="tax_rev_pct" min="0" max="100" step="0.1" placeholder="6" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="tax_profit_enable">
+                            Налог "с того, что осталось" (% от прибыли)
+                            <span class="tooltip" data-tooltip="Налог на прибыль: % от того, что осталось после всех расходов. Обычно применим для ООО/ОСНО и т.п. Если у тебя только УСН с оборота — этот пункт выключи. НДС здесь не учитывается.">?</span>
+                        </label>
+                        <input type="number" id="tax_profit_pct" min="0" max="100" step="0.1" placeholder="20" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="fixed_tax_enable">
+                            Фиксированный налог/взносы (₽)
+                            <span class="tooltip" data-tooltip="Фиксированные платежи: взносы ИП, патент, обязательные сборы. Если платишь раз в год/квартал — выбери период ниже, калькулятор размажет на месяц для понимания нагрузки.">?</span>
+                        </label>
+                        <div class="fixed-tax-row">
+                            <input type="number" id="fixed_tax_amount" min="0" step="0.01" placeholder="5000" disabled>
+                            <select id="fixed_tax_period" disabled>
+                                <option value="month">в месяц</option>
+                                <option value="quarter">в квартал</option>
+                                <option value="year">в год</option>
+                            </select>
+                        </div>
+                        <p class="tax-hint">
+                            Даже если налог платится раз в квартал или год, здесь мы считаем его как среднюю нагрузку в месяц, чтобы было понятно, как он давит на бизнес.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-block" id="step1_result">
+                <div class="main-indicator">
+                    <div class="big-number main-number">
+                        <span id="left_per_sale">0</span> ₽
+                    </div>
+                    <p class="main-label">С одной продажи остаётся</p>
+                    <p class="main-hint">Это главный показатель. Все остальные расчёты зависят от него.</p>
+                </div>
+                
+                <div class="breakdown">
+                    <h4>Куда уходят деньги с одной продажи:</h4>
+                    <div id="expenses_breakdown"></div>
+                </div>
+
+                <div class="warning critical" id="step1_warning" style="display: none;">
+                    <h4>⚠️ Критическая проблема</h4>
+                    <p>При таких цифрах каждая продажа не приносит денег.</p>
+                    <p>Бизнес не может выйти в плюс ни при каком объёме продаж.</p>
+                    <p><strong>Нужно менять цену или расходы.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ШАГ 2: ОБЯЗАТЕЛЬНЫЕ РАСХОДЫ -->
+        <div id="step2" class="tab-content">
+            <h2>Шаг 2: Обязательные расходы каждый месяц</h2>
+            <p class="hint">Вписывай только то, что платишь даже если продаж = 0 (аренда, зарплаты, сервисы, кредиты, обязательные платежи).</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="rent">Аренда (₽/мес) <span class="tooltip" data-tooltip="Офис/склад/точка. Если работаешь из дома — 0.">?</span></label>
+                    <input type="number" id="rent" min="0" step="0.01" placeholder="30000">
+                </div>
+
+                <div class="form-group">
+                    <label for="salaries">Зарплаты (₽/мес) <span class="tooltip" data-tooltip="Фонд оплаты: сотрудники + твоя зарплата (если хочешь считать честно).">?</span></label>
+                    <input type="number" id="salaries" min="0" step="0.01" placeholder="50000">
+                </div>
+
+                <div class="form-group">
+                    <label for="advertising">Реклама (фикс) (₽/мес) <span class="tooltip" data-tooltip="Реклама, которую платишь каждый месяц независимо от продаж (подписки, подрядчики).">?</span></label>
+                    <input type="number" id="advertising" min="0" step="0.01" placeholder="10000">
+                </div>
+
+                <div class="form-group">
+                    <label for="services">Сервисы/интернет/связь (₽/мес) <span class="tooltip" data-tooltip="Интернет, связь, CRM, хостинг и прочие сервисы.">?</span></label>
+                    <input type="number" id="services" min="0" step="0.01" placeholder="5000">
+                </div>
+
+                <div class="form-group">
+                    <label for="credit">Кредит/лизинг (₽/мес) <span class="tooltip" data-tooltip="Ежемесячный платёж по кредиту/лизингу (обязательная часть).">?</span></label>
+                    <input type="number" id="credit" min="0" step="0.01" placeholder="15000">
+                </div>
+
+                <div class="form-group">
+                    <label for="other">Прочие обязательные (₽/мес) <span class="tooltip" data-tooltip="Любые обязательные расходы: бухгалтерия, ПО, коммуналка, обслуживание и т.п.">?</span></label>
+                    <input type="number" id="other" min="0" step="0.01" placeholder="5000">
+                </div>
+            </div>
+
+            <div class="result-block" id="step2_result">
+                <div class="big-number">
+                    Каждый месяц нужно: <span id="fixed_monthly">0</span> ₽
+                </div>
+                <div id="fixed_breakdown" class="breakdown"></div>
+            </div>
+        </div>
+
+        <!-- ШАГ 3: ЦЕЛИ -->
+        <div id="step3" class="tab-content">
+            <h2>Шаг 3: Проверка реальности</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="target_profit">Хочу зарабатывать (чистыми) (₽/мес) <span class="tooltip" data-tooltip="Сколько хочешь получать чистыми после расходов и налогов. Это цель.">?</span></label>
+                    <input type="number" id="target_profit" min="0" step="0.01" placeholder="100000">
+                </div>
+
+                <div class="form-group">
+                    <label for="current_sales_type">Сейчас продаю <span class="tooltip" data-tooltip="Текущий объём продаж. Нужен для сценариев и графиков.">?</span></label>
+                    <select id="current_sales_type">
+                        <option value="month">в месяц</option>
+                        <option value="day">в день</option>
+                    </select>
+                    <input type="number" id="current_sales" min="0" step="1" placeholder="50">
+                </div>
+
+                <div class="form-group">
+                    <label for="batch_qty">Если закупил партию (шт) <span class="tooltip" data-tooltip="Сколько единиц товара ты закупаешь/делаешь в одной партии. Нужно для расчёта окупаемости партии.">?</span></label>
+                    <input type="number" id="batch_qty" min="0" step="1" placeholder="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="batch_months">Срок партии (месяцев) <span class="tooltip" data-tooltip="За сколько месяцев планируешь распродать партию. Нужен для расчёта продаж в месяц.">?</span></label>
+                    <input type="number" id="batch_months" min="1" step="1" placeholder="3" value="3">
+                </div>
+            </div>
+
+            <div class="result-block" id="step3_result">
+                <div class="results-grid">
+                    <div class="result-item">
+                        <h4>Чтобы НЕ быть в минусе</h4>
+                        <div class="big-number-small">Нужно продавать: <span id="break_even_sales">0</span> /мес</div>
+                    </div>
+
+                    <div class="result-item">
+                        <h4>Чтобы зарабатывать <span id="target_display">0</span> ₽</h4>
+                        <div class="big-number-small">Нужно продавать: <span id="target_sales">0</span> /мес</div>
+                    </div>
+
+                    <div class="result-item">
+                        <h4>При текущих продажах (<span id="current_display">0</span> /мес)</h4>
+                        <div class="big-number-small">
+                            <span id="current_profit">0</span> ₽
+                            <span id="profit_status" class="status-badge"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scenario-block">
+                    <h4>Сценарии по продажам (от текущего объёма)</h4>
+                    <div class="scenario-grid">
+                        <div class="scenario-item negative">
+                            <div class="scenario-title">Плохо (−30%)</div>
+                            <div class="scenario-value"><span id="sc_profit_bad">0</span> ₽</div>
+                        </div>
+                        <div class="scenario-item zero">
+                            <div class="scenario-title">База (как сейчас)</div>
+                            <div class="scenario-value"><span id="sc_profit_base">0</span> ₽</div>
+                        </div>
+                        <div class="scenario-item positive">
+                            <div class="scenario-title">Хорошо (+30%)</div>
+                            <div class="scenario-value"><span id="sc_profit_good">0</span> ₽</div>
+                        </div>
+                    </div>
+                    <p class="hint">Меняешь «Сейчас продаю» — сценарии пересчитаются автоматически.</p>
+                </div>
+
+                <div class="scenario-block" id="batch_block" style="display:none;">
+                    <h4>Партия: окупаемость и план</h4>
+                    <p class="hint">Заполни «партия (шт)» и «срок партии». Калькулятор покажет вложение, выручку и план продаж в месяц.</p>
+
+                    <div class="scenario-grid">
+                        <div class="scenario-item" id="batch_status_item">
+                            <div class="scenario-title">Чистая прибыль с партии</div>
+                            <div class="scenario-value"><span id="batch_profit">0</span> ₽</div>
+                        </div>
+                        <div class="scenario-item">
+                            <div class="scenario-title">Вложение в товар</div>
+                            <div class="scenario-value"><span id="batch_invest">0</span> ₽</div>
+                        </div>
+                        <div class="scenario-item">
+                            <div class="scenario-title">Выручка с партии</div>
+                            <div class="scenario-value"><span id="batch_revenue">0</span> ₽</div>
+                        </div>
+                        <div class="scenario-item">
+                            <div class="scenario-title">Нужно продавать (в месяц)</div>
+                            <div class="scenario-value"><span id="batch_needed_sales">0</span> /мес</div>
+                        </div>
+                    </div>
+
+                    <p class="hint" id="batch_note"></p>
+                </div>
+
+                <div class="diagnosis">
+                    <h4>Диагноз бизнеса</h4>
+                    <p id="main_expense">Главный пожиратель денег: </p>
+                </div>
+
+                <div class="warning" id="step3_warning" style="display: none;">
+                    <p>⚠️ Бизнес математически не взлетает - каждая продажа убыточна!</p>
+                    <p>Нужно:</p>
+                    <ul>
+                        <li>Поднять цену</li>
+                        <li>Снизить закупочную стоимость</li>
+                        <li>Уменьшить комиссии или расходы на доставку</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТА: ГДЕ "ТЕЧЁТ" -->
+        <div id="treemap" class="tab-content">
+            <h2>🧩 Где течёт (карта)</h2>
+            <p class="hint">Квадраты показывают, какие статьи забирают больше всего денег. Чем больше квадрат — тем сильнее он давит.</p>
+
+            <div class="treemap-controls">
+                <button id="treemap_mode_per_sale" class="btn-secondary active">На 1 продажу</button>
+                <button id="treemap_mode_per_month" class="btn-secondary">В месяц (по текущим продажам)</button>
+            </div>
+
+            <div class="treemap-wrapper">
+                <div id="treemap_container" class="treemap"></div>
+            </div>
+
+            <div class="treemap-legend">
+                <div class="legend-item"><span class="legend-swatch expense"></span> Расходы</div>
+                <div class="legend-item"><span class="legend-swatch tax"></span> Налоги/потери</div>
+                <div class="legend-item"><span class="legend-swatch profit"></span> Тебе остаётся</div>
+            </div>
+
+            <div id="treemap_note" class="hint"></div>
+
+            <div class="treemap-list">
+                <h3>Точные цифры</h3>
+                <div id="treemap_list" class="treemap-list-items"></div>
+                <div class="hint" style="margin-top:8px;">Если квадрат маленький — наведи (или тапни) на него: будет подсказка с точными значениями.</div>
+            </div>
+
+        </div>
+
+        <!-- ГРАФИКИ -->
+        <div id="charts" class="tab-content">
+            <h2>📊 Визуализация</h2>
+            
+            <div class="chart-controls">
+                <div class="form-group">
+                    <label for="chart_period">Период:</label>
+                    <select id="chart_period">
+                        <option value="month">1 месяц</option>
+                        <option value="quarter">3 месяца (квартал)</option>
+                        <option value="year">12 месяцев (год)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="chart_sales">Продаж в месяц:</label>
+                    <div class="range-with-input">
+                        <input type="range" id="chart_sales" min="0" max="1000" step="1" value="0">
+                        <input type="number" id="chart_sales_input" min="0" max="1000" step="1" value="0" inputmode="numeric">
+                    </div>
+                    <div class="hint" style="margin-top:6px;">Можно двигать ползунок или ввести число руками.</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+        <div class="chart-container">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <h3 id="breakdown_title" style="margin:0;">Куда уходят деньги (водопад)</h3>
+            </div>
+            <div class="small-note" style="margin-top:6px; opacity:0.85;">
+                Это «водопад»: стартуем от <b>цены</b> и пошагово вычитаем статьи, чтобы увидеть, где «утекают» деньги.
+            </div>
+            <canvas id="breakdownChart"></canvas>
+        </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>💾 Все данные сохраняются автоматически</p>
+            <p class="hint">Закрой и открой страницу - всё останется на месте</p>
+        </footer>
+    </div>
+
+    <script src="lib/chart.umd.js"></script>
+    <script src="app.js"></script>
+    <script src="modules/batch.js"></script>
+
+<script>
+  // Offline-first for repeat visits (caches app shell)
+  (function() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').catch(function(){});
+      });
+    }
+    // If we are offline at first paint, show offline screen (works when the page itself is loaded)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      try { window.location.replace('offline.html'); } catch (e) {}
+    }
+    window.addEventListener('offline', function() {
+      try { window.location.href = 'offline.html'; } catch (e) {}
+    });
+  })();
+</script>
+
+  <a class="home-fab" href="../index.html" aria-label="На старт">🏠</a>
+
+<script>
+(function () {
+  var isTouch = (window.matchMedia && window.matchMedia('(hover: none)').matches) || ('ontouchstart' in window);
+  if (!isTouch) return;
+
+  // Make tooltips focusable for accessibility
+  document.querySelectorAll('.tooltip').forEach(function (el) {
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'Подсказка');
+  });
+
+  function closeAll(except) {
+    document.querySelectorAll('.tooltip.open').forEach(function (el) {
+      if (!except || el !== except) el.classList.remove('open');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.tooltip') : null;
+    if (t) {
+      e.stopPropagation();
+      closeAll(t);
+      t.classList.toggle('open');
+      return;
+    }
+    closeAll();
+  });
+
+  // Close on scroll (mobile users scroll a lot)
+  window.addEventListener('scroll', function () { closeAll(); }, { passive: true });
+
+  // Close on Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAll();
+  });
+})();
+</script>
+
+</body>
+</html>

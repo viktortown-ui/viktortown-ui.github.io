@@ -1,0 +1,235 @@
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Калькулятор капитального ремонта квартиры</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__title">
+      <h1>Калькулятор капитального ремонта</h1>
+      <p>Посчитай материалы, работы и деньги по комнатам, нормально, по-взрослому.</p>
+    </div>
+    <div class="app-header__meta">
+      <span class="badge badge--offline">Работает офлайн</span>
+      <span class="badge badge--local">Данные хранятся только у тебя</span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <nav class="stepper" id="stepper">
+      <button type="button" class="stepper__step stepper__step--active" data-step="1">
+        <span class="stepper__index">1</span>
+        <span class="stepper__label">Объект</span>
+      </button>
+      <button type="button" class="stepper__step" data-step="2">
+        <span class="stepper__index">2</span>
+        <span class="stepper__label">Комнаты</span>
+      </button>
+      <button type="button" class="stepper__step" data-step="3">
+        <span class="stepper__index">3</span>
+        <span class="stepper__label">Работы и материалы</span>
+      </button>
+      <button type="button" class="stepper__step" data-step="4">
+        <span class="stepper__index">4</span>
+        <span class="stepper__label">Настройки и риски</span>
+      </button>
+      <button type="button" class="stepper__step" data-step="5">
+        <span class="stepper__index">5</span>
+        <span class="stepper__label">Итоговая смета</span>
+      </button>
+    </nav>
+
+    <section class="step step--active" id="step-1" data-step="1">
+      <h2>Шаг 1. Объект и общие параметры</h2>
+      <p class="step__hint">Сначала опишем объект, чтобы всё дальше считалось правильно.</p>
+
+      <form class="form-grid" id="project-form" autocomplete="off">
+        <div class="form-field">
+          <label for="project-name">Название объекта</label>
+          <input type="text" id="project-name" placeholder="Квартира, 2 комнаты, 54 м²">
+          <small class="field-hint">Любое удобное тебе название, чтобы потом отличать сметы.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="project-total-area">Общая площадь (м²)</label>
+          <input type="number" id="project-total-area" min="0" step="0.1" placeholder="54">
+          <small class="field-hint">Можно указать паспортную площадь квартиры или реальную.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="project-ceiling-height">Высота потолка (м)</label>
+          <input type="number" id="project-ceiling-height" min="1.5" max="4" step="0.01" value="2.7">
+          <small class="field-hint">По умолчанию 2,7 м. Если разные высоты — можно менять по комнатам.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="project-repair-type">Тип ремонта</label>
+          <select id="project-repair-type">
+            <option value="cosmetic">Косметический</option>
+            <option value="capital" selected>Капитальный</option>
+            <option value="full">Полный (со сносом, перепланировкой)</option>
+          </select>
+          <small class="field-hint">Тип ремонта влияет на набор работ по умолчанию (демонтаж, стяжка, выравнивание и т.п.).</small>
+        </div>
+
+        <div class="form-field form-field--full">
+          <label for="project-repair-note">Что значит выбранный тип ремонта</label>
+          <textarea id="project-repair-note" rows="3" placeholder="Кратко опиши, что именно планируешь: замену пола, полную замену электрики, перенос стен и т.д."></textarea>
+          <small class="field-hint">Текст для себя. Помогает не забыть, что именно хотел сделать.</small>
+        </div>
+      </form>
+
+      <div class="step__nav">
+        <button type="button" class="btn btn--primary" id="step-1-next">Дальше → Комнаты</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-2" data-step="2">
+      <h2>Шаг 2. Комнаты</h2>
+      <p class="step__hint">Каждая комната — отдельный блок. Размеры → площади → потом к ним будут привязаны работы.</p>
+
+      <div class="rooms-toolbar">
+        <button type="button" class="btn btn--primary" id="btn-add-room">+ Добавить комнату</button>
+        <span class="rooms-toolbar__hint">Начни с дефолтного набора, потом добавляй/удаляй под свою квартиру.</span>
+      </div>
+
+      <div id="rooms-list" class="rooms-list">
+        <!-- карточки комнат рендерятся здесь -->
+      </div>
+
+      <div class="step__nav">
+        <button type="button" class="btn btn--ghost" id="step-2-prev">← Назад</button>
+        <button type="button" class="btn btn--primary" id="step-2-next">Дальше → Работы и материалы</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-3" data-step="3">
+      <h2>Шаг 3. Работы и материалы</h2>
+      <p class="step__hint">
+        Сначала выбери комнату, потом добавляй работы по разделам. У каждой строки — понятные единицы, цена и расчёт.
+      </p>
+
+      <div class="works-layout">
+        <aside class="works-rooms" id="works-rooms">
+          <!-- вкладки комнат -->
+        </aside>
+
+        <section class="works-panel" id="works-panel">
+          <div class="works-panel__placeholder">
+            <p>Выбери комнату слева, чтобы настроить работы и материалы.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="step__nav">
+        <button type="button" class="btn btn--ghost" id="step-3-prev">← Назад</button>
+        <button type="button" class="btn btn--primary" id="step-3-next">Дальше → Настройки и риски</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-4" data-step="4">
+      <h2>Шаг 4. Настройки и риски</h2>
+      <p class="step__hint">
+        Тут закладываем запас материалов, непредвидённые расходы и работу с инструментом.
+      </p>
+
+      <form class="form-grid" id="settings-form" autocomplete="off">
+        <div class="form-field">
+          <label for="settings-material-reserve">Запас материалов, %</label>
+          <input type="number" id="settings-material-reserve" min="0" max="50" step="1" value="10">
+          <small class="field-hint">На отходы, неровные стены и ошибки. Обычно 5–15%.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="settings-unexpected">Непредвидённые расходы, %</label>
+          <input type="number" id="settings-unexpected" min="0" max="50" step="1" value="15">
+          <small class="field-hint">«Всплывающие сюрпризы»: скрытые дефекты, дополнительные работы.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="settings-currency">Валюта</label>
+          <select id="settings-currency">
+            <option value="RUB" selected>₽ — рубли</option>
+            <option value="USD">$ — доллары</option>
+            <option value="EUR">€ — евро</option>
+          </select>
+          <small class="field-hint">Только символ в интерфейсе. Реальных курсов здесь нет.</small>
+        </div>
+
+        <div class="form-field form-field--toggle">
+          <label for="settings-include-tools">Учитывать стоимость инструмента</label>
+          <input type="checkbox" id="settings-include-tools" checked>
+          <small class="field-hint">Если включено — раздел «Инструмент» попадёт в итоговую смету.</small>
+        </div>
+
+        <div class="form-field form-field--full">
+          <label for="settings-comment">Комментарий к проекту</label>
+          <textarea id="settings-comment" rows="4" placeholder="Напиши сюда любые уточнения: сроки, договорённости с мастерами, особенности объекта и т.д."></textarea>
+          <small class="field-hint">Поле только для тебя. В CSV и JSON комментарий тоже попадёт.</small>
+        </div>
+      </form>
+
+      <div class="step__nav">
+        <button type="button" class="btn btn--ghost" id="step-4-prev">← Назад</button>
+        <button type="button" class="btn btn--primary" id="step-4-next">Дальше → Итоговая смета</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-5" data-step="5">
+      <h2>Шаг 5. Итоговая смета</h2>
+      <p class="step__hint">
+        Итоги можно смотреть по комнатам или по типам работ. Отсюда же — экспорт, печать и сброс.
+      </p>
+
+      <div class="summary-view-toggle">
+        <button type="button" class="btn btn--small btn--primary" data-summary-view="rooms">По комнатам</button>
+        <button type="button" class="btn btn--small btn--ghost" data-summary-view="categories">По разделам работ</button>
+      </div>
+
+      <div id="summary-container" class="summary-container">
+        <!-- сюда рендерится смета -->
+      </div>
+
+      <section class="summary-totals" id="summary-totals">
+        <!-- сюда рендерятся общие суммы -->
+      </section>
+
+      <section class="summary-actions">
+        <div class="summary-actions__group">
+          <button type="button" class="btn btn--primary" id="btn-export-json">Скачать смету (JSON)</button>
+          <button type="button" class="btn btn--ghost" id="btn-import-json">Загрузить смету (JSON)</button>
+          <input type="file" id="input-import-json" accept="application/json" style="display:none;">
+        </div>
+
+        <div class="summary-actions__group">
+          <button type="button" class="btn btn--ghost" id="btn-export-csv">Скачать CSV</button>
+          <button type="button" class="btn btn--ghost" id="btn-print">Распечатать смету</button>
+        </div>
+
+        <div class="summary-actions__group">
+          <button type="button" class="btn btn--danger" id="btn-reset">Сбросить всё</button>
+        </div>
+      </section>
+
+      <div class="step__nav">
+        <button type="button" class="btn btn--ghost" id="step-5-prev">← Назад</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Все вычисления приблизительные. Это инструмент здравого смысла, а не бухгалтерская отчётность.</p>
+  </footer>
+
+  <script src="js/state.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui-steps.js"></script>
+  <script src="js/ui-rooms.js"></script>
+  <script src="js/ui-works.js"></script>
+  <script src="js/ui-settings.js"></script>
+  <script src="js/ui-summary.js"></script>
+  <script src="js/app.js"></script>
+</body>

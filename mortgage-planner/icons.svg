@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 10.5 12 3l8.5 7.5M5.5 9.5V21h13V9.5M9 21v-6h6v6"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3.5 19 6v5.2c0 4.4-2.8 8.1-7 9.3-4.2-1.2-7-4.9-7-9.3V6zM9 12l2 2 4-4"/></symbol>
+  <symbol id="icon-percent" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19 5 5 19M8 8.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm8 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></symbol>
+  <symbol id="icon-calendar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 3.5v3M17 3.5v3M4.5 9h15M6 5.5h12a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="icon-income" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7.5h16v11H4zM4 10.5h16M8 15h3M16.5 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></symbol>
+  <symbol id="icon-rocket" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M13 14.5 9.5 11m3.2 7.5c2.3-.9 5.3-3.6 6.5-7.6.7-2.4.6-4.5.4-5.9-1.4-.2-3.5-.3-5.9.4-4 1.2-6.7 4.2-7.6 6.5L5 16l4.1-1.1 3.6 3.6ZM8 18c-1 1.6-2.5 2.2-4 2 0-1.5.4-3.1 2-4"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5h16M6.5 16v-5M12 16V6M17.5 16v-8"/></symbol>
+</svg>

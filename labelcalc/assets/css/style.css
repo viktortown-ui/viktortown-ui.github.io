@@ -1,0 +1,526 @@
+:root {
+  color-scheme: light dark;
+  --bg: #0f1115;
+  --surface: #151922;
+  --surface-2: #1c2230;
+  --text: #f5f6fa;
+  --muted: #98a1b2;
+  --accent: #5b8dff;
+  --accent-2: #2d6bff;
+  --border: #2a3140;
+  --danger: #ff6b6b;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  --radius: 16px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --font: "-apple-system", "Segoe UI", "Roboto", "Inter", sans-serif;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --text: #101525;
+  --muted: #5a6475;
+  --accent: #2d6bff;
+  --accent-2: #1c4de0;
+  --border: #d6dbe6;
+  --shadow: 0 12px 30px rgba(16, 24, 40, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+  touch-action: manipulation;
+}
+
+/* Используем динамическую высоту экрана на мобилках (чтобы кнопки влезали)
+   и не было "плавающего" 100vh из-за адресной строки браузера. */
+.app {
+  min-height: 100dvh;
+}
+
+.app {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+/* Два режима экрана:
+   - mode-calc: калькулятор на весь экран (лента скрыта)
+   - mode-tape: лента на весь экран (калькулятор скрыт)
+*/
+body.mode-calc .app__main { display: none; }
+body.mode-tape #calcPanel { display: none; }
+
+.app__header {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 10px;
+}
+
+.app__total {
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.app__total-right{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.app__total-value {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.app__total-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.app__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.app__main {
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tape {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-height: 220px;
+  box-shadow: var(--shadow);
+}
+
+.tape__empty {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.tape__list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.tape-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.tape-item__main {
+  display: grid;
+  gap: 4px;
+}
+
+.tape-item__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.tape-item__expr {
+  color: var(--muted);
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+
+.tape-item__label {
+  color: var(--text);
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.tape-item__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn--danger {
+  border-color: rgba(255, 107, 107, 0.4);
+  color: var(--danger);
+}
+
+.input-panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  /* flex-колонка чтобы можно было ужать клавиатуру по высоте */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- Bottom navigation --- */
+:root{
+  --nav-h: 64px;
+}
+
+/* Делаем панель "калькулятором" как в телефоне */
+#calcPanel{
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
+  width: min(520px, 100%);
+  z-index: 50;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-bottom: 12px;
+  /* В обычном режиме клавиатура должна влезать без внутреннего скролла */
+  max-height: calc(100dvh - var(--nav-h) - 8px);
+  overflow: hidden;
+}
+
+/* Чтобы лента не перекрывалась нижней навигацией */
+.app__main{
+  padding-bottom: calc(var(--nav-h) + 24px + var(--safe-bottom));
+}
+
+.display {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.display__close{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+}
+
+.display__label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.display__value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  word-break: break-word;
+}
+
+/* Поле выражения как реальное input (для курсора) */
+.display__value--input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.1;
+  outline: none;
+  text-align: left;
+  /* длинное выражение: горизонтальный скролл внутри поля */
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.display__value--input::selection {
+  background: rgba(91, 141, 255, 0.25);
+}
+
+.display__hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-height: 1.1em;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  /* чтобы кнопки ужимались по высоте и всегда помещались */
+  grid-auto-rows: 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+.input-panel__actions {
+  margin-top: 2px;
+}
+
+.key {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 16px;
+  min-height: 56px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+/* На маленьких экранах убираем инлайн-поле подписи (оно съедает высоту).
+   Подпись остаётся доступна через модалку/или можно оставить поле скрытым. */
+@media (max-width: 480px) {
+  .input-panel__row { display: none; }
+  .key { min-height: 48px; border-radius: 14px; }
+  .display__value { font-size: 1.35rem; }
+  .input-panel__actions .btn { min-height: 46px; }
+  /* На очень маленьких экранах подпись лучше вводить в модалке,
+     а не занимать место клавиатуры. Сам input оставляем в DOM (для логики),
+     просто прячем визуально. */
+  .input-panel__row { display: none; }
+
+  /* Чуть компактнее дисплей */
+  .display__value { font-size: 1.35rem; }
+
+  /* Чуть меньше кнопки, чтобы влезли без скролла */
+  .key { min-height: 52px; border-radius: 14px; }
+
+  /* Если кнопки всё равно не влезают — уменьшай gap, а не делай скролл */
+  .keypad { gap: 8px; }
+}
+
+.key:active {
+  transform: scale(0.98);
+}
+
+.key--op {
+  background: rgba(91, 141, 255, 0.12);
+  border-color: rgba(91, 141, 255, 0.35);
+}
+
+.key--eq {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(45, 107, 255, 0.35);
+}
+
+.input-panel__row {
+  display: grid;
+  gap: 6px;
+}
+
+.input-panel__label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.input-panel__input,
+.modal__input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-size: 1rem;
+  width: 100%;
+}
+
+.input-panel__input:focus,
+.modal__input:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+
+.input-panel__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.btn {
+  border: none;
+  border-radius: 14px;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(45, 107, 255, 0.4);
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* Bottom nav */
+.bottom-nav{
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(520px, 100%);
+  z-index: 60;
+  padding: 10px 12px calc(10px + var(--safe-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: rgba(15, 17, 21, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+.bottom-nav__btn{
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 14px;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.bottom-nav__btn:active{ transform: scale(0.98); }
+
+.bottom-nav__btn.is-active{
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: none;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(45, 107, 255, 0.35);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 200;
+}
+
+.modal[aria-hidden="false"] {
+  display: flex;
+}
+
+/* Когда открыта модалка — не даём фикс-панелям перекрывать ввод */
+body.modal-open #calcPanel,
+body.modal-open .bottom-nav{
+  display: none;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal__content {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: min(320px, 100%);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+  z-index: 1;
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  overflow: auto;
+}
+
+/* Когда открыта модалка — убираем фиксированные панели, чтобы клавиатура не перекрывала ввод */
+body.modal-open #calcPanel,
+body.modal-open .bottom-nav{
+  display: none;
+}
+
+.modal__content p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.modal__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .app__actions {
+    grid-template-columns: 1fr;
+  }
+
+  body {
+    padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+  }
+}
+
+/* панель фиксирована всегда (как калькулятор), sticky не используем */
