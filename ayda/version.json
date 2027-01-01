@@ -1,7 +1,9 @@
 {
+  "packageName": "ru.viktortown.lifemap",
+  "signerSha256": "7fd22820db4b17bbaa31d4415e8703dfd026568c5e5dff249f32f86cc71be3f3",
   "versionCode": 14,
   "versionName": "2.1.0",
   "bytes": 62907034,
-  "sha256": "9a578ea3e581b72a98a80c96c06c7b5d583a222b27d68ab45042aadc2eda10dd",
+  "sha256": "6f657bcc411952b7b1ed8b86e030359529d0bf448eb6155bb276bac58c3ff88d",
   "url": "https://berkut-apps.agilecargo128.chatgpt.site/app/ayda"
 }
